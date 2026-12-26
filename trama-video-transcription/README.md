@@ -18,15 +18,15 @@ The React/TypeScript frontend communicates with a PHP API. A provider registry s
 
 ## Local development
 
-Requirements are Node.js 24, PHP 8.2 or newer with cURL, fileinfo and OpenSSL, and a web server that can serve PHP and the built frontend.
+Requirements are Node.js 24, PHP 8.4 or newer with cURL, fileinfo and OpenSSL, and a web server that can serve PHP and the built frontend.
 
 ```bash
 npm install
 npm test
 npm run lint
+npm run build
 npm run test:pwa
 php tests/run.php
-npm run build
 ```
 
 The Vite development server serves the frontend. Configure a PHP web server or reverse proxy for the `api/` routes to use the backend. The included Apache configuration illustrates the production routing and restrictions on internal source directories. The `dist/` directory contains the built frontend and MCP bundle. Deploy only the required files and keep private configuration outside the document root.
