@@ -4,7 +4,18 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
+  if (mode === 'mcp') {
+    return {
+      publicDir: false,
+      build: {
+        outDir: 'dist/mcp',
+        emptyOutDir: true,
+        lib: { entry: 'src/mcp/widget.ts', name: 'TramaWidget', formats: ['iife'], fileName: () => 'widget.js' },
+        minify: true,
+      },
+    };
+  }
   return {
     build: {
       rollupOptions: { input: {
