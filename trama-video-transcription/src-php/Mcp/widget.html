@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trama transcription</title>
+<style>
+:root{font-family:system-ui,sans-serif;color-scheme:light dark;--accent:#0f5c6e;--border:#89949b55;--muted:#68767c;--soft:#0f5c6e0d}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:transparent}main{max-width:720px;margin:auto}
+h1{font-size:24px;letter-spacing:-.035em;margin:0}h2{font-size:17px;margin:0 0 6px}p{font-size:13px;line-height:1.5;margin:5px 0 12px}
+.steps{display:flex;gap:8px;list-style:none;padding:0;margin:16px 0;flex-wrap:wrap}.steps li{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.65}.steps b{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;border:1px solid var(--border)}.steps .active{opacity:1;font-weight:650}.steps .active b,.steps .done b{background:var(--accent);color:white;border-color:var(--accent)}
+.card,section{border:1px solid var(--border);border-radius:16px;padding:16px;margin:12px 0}.card{background:var(--soft)}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}input,button,.button{font:inherit;border:1px solid var(--border);border-radius:9px;padding:9px;min-height:40px}
+input:not([type=checkbox]){width:100%;background:transparent;color:inherit}button,.button{cursor:pointer;font-size:14px;font-weight:600;background:transparent;color:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:disabled,.button[aria-disabled=true]{opacity:.55;cursor:not-allowed}.primary{background:var(--accent);color:white;border-color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>div{flex:1;min-width:130px}.key{display:flex;gap:8px}.key input{min-width:0;flex:1}
+.check{display:flex;align-items:flex-start;gap:8px;font-weight:400}.check input{min-height:auto;width:auto;margin-top:3px;accent-color:var(--accent)}
+.muted{opacity:.76;font-size:12px}.file-input{position:absolute;width:1px!important;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
+.file-input:focus-visible+label,.button:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #3ca3b8;outline-offset:3px}
+.file-label{margin:0;font-weight:600}.selected{border:1px solid var(--border);border-radius:9px;padding:10px;margin-top:10px;overflow-wrap:anywhere;font-size:13px}
+details{border-top:1px solid var(--border);margin-top:14px;padding-top:10px}summary{cursor:pointer;font-size:13px;font-weight:600}
+#status,#share-status{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:10px 0}#status:not(:empty){border-left:3px solid var(--accent);padding:8px 10px;background:var(--soft)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;background:#89949b15;border-radius:8px;padding:10px;font:12px/1.55 monospace}
+a{color:inherit;text-decoration:underline}[hidden]{display:none!important}
+</style></head>
+<body><main>
+<h1>Trama</h1><p class="muted">Video and audio transcription</p>
+<ol class="steps" aria-label="Transcription steps">
+<li id="step-source" class="active" aria-current="step"><b>1</b> Choose file</li>
+<li id="step-settings"><b>2</b> Transcribe</li>
+<li id="step-result"><b>3</b> Export</li>
+</ol>
+<form id="analysis" autocomplete="off">
+<div class="card">
+<h2>Choose your file</h2><p class="muted">Select an audio or video file, up to 100 MB.</p>
+<div class="row">
+<input id="file" class="file-input" type="file" accept=".mp4,.webm,.mov,.m4v,.mkv,.mp3,.wav,.m4a,.ogg,audio/*,video/*">
+<label for="file" class="button file-label">Choose local file</label>
+</div>
+<div id="selected" class="selected" hidden></div>
+</div>
+<div class="card">
+<h2>Transcribe</h2>
+<p class="muted">Enter your Gemini API key privately in this panel. Never paste it into the chat.</p>
+<label for="key">Gemini API key</label><div class="key"><input id="key" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="512"><button type="button" id="show">Show</button><button type="button" id="clear">Clear</button></div>
+<p class="muted">Sent securely for this attempt and cleared afterward. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a Gemini API key</a></p>
+<div class="row" style="margin-top:14px"><button id="start" class="primary" type="submit">Transcribe file</button><button id="cancel" type="button" hidden>Stop waiting</button></div>
+<p class="muted">Google may charge for processing. Stopping does not guarantee processing has stopped.</p>
+</div>
+<div id="status" role="status" aria-live="polite"></div>
+<button type="button" id="resume-background" hidden>Retrieve Google interaction</button>
+<button type="button" id="delete-background" hidden>Delete Google interaction</button>
+<button type="button" id="recover-result" hidden>Check saved result</button>
+<button type="button" id="discard-recovery" hidden>Discard recovery</button>
+<button type="button" id="view-result" hidden>View previous result</button>
+<button type="button" id="raw-download" hidden>Download raw Gemini output</button>
+</form>
+<section id="result" hidden>
+<h2>Transcript ready</h2><p>Your result is ready to download or explicitly share with ChatGPT.</p>
+<div class="row"><a id="word" class="button primary" aria-disabled="true">Preparing Word…</a><button type="button" id="library-word" hidden>Save Word to ChatGPT</button><button type="button" id="txt">TXT</button><button type="button" id="json">JSON</button></div>
+<div class="row" style="margin-top:10px"><button type="button" id="share">Share with ChatGPT</button><button type="button" id="back">Back to file selection</button></div>
+<p class="muted">Saving to ChatGPT uploads the Word document to your file library. Sharing adds the transcript to the conversation only when you choose it.</p>
+<p id="share-status" role="status" aria-live="polite"></p>
+<details><summary>Preview transcript</summary><pre id="preview" tabindex="0"></pre></details>
+</section>
+<p class="muted">For editing, timeline and Google Docs export, open your Trama web app.</p>
+</main><!-- TRAMA_WIDGET_SCRIPT --></body></html>
