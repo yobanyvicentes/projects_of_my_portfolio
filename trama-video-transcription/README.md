@@ -21,7 +21,7 @@ The React/TypeScript frontend communicates with a PHP API. A provider registry s
 Requirements are Node.js 24, PHP 8.2 or newer with cURL, fileinfo and OpenSSL, and a web server that can serve PHP and the built frontend.
 
 ```bash
-npm ci
+npm install
 npm test
 npm run lint
 npm run test:pwa
