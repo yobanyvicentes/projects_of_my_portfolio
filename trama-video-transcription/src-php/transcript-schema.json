@@ -1,0 +1,217 @@
+{
+  "type": "OBJECT",
+  "properties": {
+    "detected_language": {
+      "type": "STRING",
+      "description": "ISO 639-1 code of the primary spoken language, e.g., en or es."
+    },
+    "duration_seconds": {
+      "type": "NUMBER",
+      "description": "Total estimated duration of the media file in seconds."
+    },
+    "summary": {
+      "type": "STRING",
+      "description": "Brief 1 to 2 sentence summary in English describing the video or audio content."
+    },
+    "video_context": {
+      "type": "OBJECT",
+      "description": "Detailed overall description of the video setting, environment, topics, visible text on whiteboards/slides/screens, and major chronological physical or visual actions.",
+      "properties": {
+        "setting": {
+          "type": "STRING",
+          "description": "Detailed English description of the environment, location, participants, atmosphere, and context (e.g., \"Classroom during an English lesson with a teacher at the front and students seated at desks facing a whiteboard\"). For audio-only files, describe the inferred setting and note it is audio-only."
+        },
+        "topics": {
+          "type": "ARRAY",
+          "description": "Main subjects, lessons, or discussion topics covered in the media.",
+          "items": {
+            "type": "STRING"
+          }
+        },
+        "on_screen_text": {
+          "type": "ARRAY",
+          "description": "Exact readable text appearing on whiteboards, chalkboards, slides, screens, handouts, or overlays (e.g., \"Whiteboard: Weather vocabulary — sunny, rainy, cloudy\"). Empty array for audio-only files.",
+          "items": {
+            "type": "STRING"
+          }
+        },
+        "key_actions": {
+          "type": "ARRAY",
+          "description": "Notable chronological visual or physical actions with timestamps (e.g., \"The teacher writes 'weather' on the board\", \"The teacher stands up and points to the map\"). Empty array for audio-only files.",
+          "items": {
+            "type": "OBJECT",
+            "properties": {
+              "at_seconds": {
+                "type": "NUMBER",
+                "description": "Timestamp in seconds when the action occurs."
+              },
+              "description": {
+                "type": "STRING",
+                "description": "Concrete English description of the action."
+              }
+            },
+            "required": [
+              "at_seconds",
+              "description"
+            ]
+          }
+        }
+      },
+      "required": [
+        "setting",
+        "topics",
+        "on_screen_text",
+        "key_actions"
+      ]
+    },
+    "speakers": {
+      "type": "ARRAY",
+      "description": "List of all distinct speakers detected.",
+      "items": {
+        "type": "OBJECT",
+        "properties": {
+          "id": {
+            "type": "STRING",
+            "description": "Stable identifier such as SPEAKER_1, SPEAKER_2, etc."
+          },
+          "label": {
+            "type": "STRING",
+            "description": "Name if spoken or shown on screen; otherwise Speaker 1, Speaker 2, etc."
+          },
+          "role": {
+            "type": "STRING",
+            "description": "Inferred role if clear (e.g., Host, Guest, Moderator)."
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ]
+      }
+    },
+    "segments": {
+      "type": "ARRAY",
+      "description": "Chronological speech segments. Preserve real overlaps when two speakers talk simultaneously (speaker B start < speaker A end).",
+      "items": {
+        "type": "OBJECT",
+        "properties": {
+          "id": {
+            "type": "STRING",
+            "description": "Unique identifier such as seg-1, seg-2."
+          },
+          "speaker_id": {
+            "type": "STRING",
+            "description": "Must match speakers[].id."
+          },
+          "start": {
+            "type": "NUMBER",
+            "description": "Exact start time in seconds (e.g., 12.4)."
+          },
+          "end": {
+            "type": "NUMBER",
+            "description": "Exact end time in seconds (e.g., 18.9)."
+          },
+          "text": {
+            "type": "STRING",
+            "description": "Verbatim literal transcript of this turn."
+          },
+          "jefferson_text": {
+            "type": "STRING",
+            "description": "Complete Jefferson Transcription System transcript of this turn using ALL applicable conventions faithfully: [ ] simultaneous overlap brackets (including nested styles like [°North?°]), = latching at end/start of adjacent turns with zero gap, (.) micropauses <0.2s, (0.3) exact intra-turn timed pauses to one decimal place, >fast< speeded-up talk, <slow> slowed-down/deliberate talk, word- abrupt cut-offs/false starts, so::und prolongation/stretching (more colons = longer), _word_ or partial-word _syl_lable underlined emphasis/stress (e.g., _Well_ington, _Ham_ilton), CAPITALS noticeably louder speech, °quiet° softer/whispered speech, ↑/↓ rising/falling pitch step, . falling contour, , continuing contour, ? rising contour, ¿ fall-rise contour, .hhh audible in-breath, hhh audible out-breath/sigh, wo(h)rd embedded laughter particles, heh heh standalone laughter, and ((comment)) inline multimodal tone, gaze, gesture, and physical action descriptions (with timestamps when actions occur mid-turn)."
+          },
+          "confidence": {
+            "type": "NUMBER",
+            "description": "Estimated confidence between 0 and 1."
+          },
+          "annotations": {
+            "type": "ARRAY",
+            "description": "Vocal, tonal, non-verbal, emphasis, interruption, or visual annotations.",
+            "items": {
+              "type": "OBJECT",
+              "properties": {
+                "label": {
+                  "type": "STRING",
+                  "description": "Short label in English, e.g., brief laughter, emphasis, throat clear, nods."
+                },
+                "category": {
+                  "type": "STRING",
+                  "enum": [
+                    "vocal",
+                    "emotion",
+                    "non_verbal",
+                    "emphasis",
+                    "interruption",
+                    "visual",
+                    "note"
+                  ]
+                },
+                "at_seconds": {
+                  "type": "NUMBER",
+                  "description": "Approximate timestamp in seconds."
+                },
+                "note": {
+                  "type": "STRING",
+                  "description": "Optional extra context."
+                }
+              },
+              "required": [
+                "label",
+                "category"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "speaker_id",
+          "start",
+          "end",
+          "text",
+          "jefferson_text",
+          "annotations"
+        ]
+      }
+    },
+    "overlaps": {
+      "type": "ARRAY",
+      "description": "Explicit list of intervals where two or more speakers talk simultaneously.",
+      "items": {
+        "type": "OBJECT",
+        "properties": {
+          "start": {
+            "type": "NUMBER"
+          },
+          "end": {
+            "type": "NUMBER"
+          },
+          "speaker_ids": {
+            "type": "ARRAY",
+            "items": {
+              "type": "STRING"
+            }
+          },
+          "segment_ids": {
+            "type": "ARRAY",
+            "items": {
+              "type": "STRING"
+            }
+          },
+          "excerpt": {
+            "type": "STRING",
+            "description": "Short excerpt of the overlapping speech."
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "speaker_ids"
+        ]
+      }
+    }
+  },
+  "required": [
+    "video_context",
+    "speakers",
+    "segments"
+  ]
+}
